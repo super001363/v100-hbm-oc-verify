@@ -84,5 +84,7 @@ NDIV=83  1120.5 MHz  切上但不稳，已回退
 - `v100_hbm_verify.sh` / `hbm_survey.py` / `bwtest.cu` / `README.md`：本包新增，**MIT**。
 - 全项目**限非商用**（以最严条款为准）；商用需另行取得原作者许可。
 
-## 来源
-duggasco/CMP100-210（GPL/社区），本包仅重新封装 + 加验证流程。
+## 致谢与来源
+特别感谢 **duggasco**：本包的核心切换工具 `hbm_mclk_switch.py`（16 FBPA 直写 HBMPLL NDIV）与显存测试 `gv100_memtest.cu` 均为其原作。他对 GV100/CMP100-210 HBM 时钟结构的逆向工作，是本包一切实测的前提。两文件版权归原作者，保留原 PolyForm Noncommercial 1.0.0 版权头，未做删改；本包在其基础上重新封装并加入验证流程、门槛与文档。
+
+来源：duggasco/CMP100-210（GPL/社区）。
