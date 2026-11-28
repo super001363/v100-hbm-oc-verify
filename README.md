@@ -46,6 +46,16 @@ NDIV 超过工具默认硬上限 75：把 `hbm_mclk_switch.py` 里 `ABS_MAX_NDIV
 4. 切换后零 Xid（`dmesg | grep -i xid`）。
 5. 核心超频：`clocks.sm` 回读等于锁定值 + 带宽不低于出厂基线 + memtest CLEAN + 零 Xid。
 
+## 实测报告图片（完整结论页＋证据页）
+
+**结论页**（核心数据、NDIV 阶梯表、四条硬性边界、技术要点）：
+
+![V100 HBM OC 结论页](images/report_p1.png)
+
+**证据页**（开机 hook 日志、nvidia-smi 1107MHz、bwtest 实测、ECC 验证、NDIV=83 回退记录）：
+
+![V100 HBM OC 证据页](images/report_p2.png)
+
 ## 安全栏（必读）
 - **每次 POST（开机）只切一次**。同一次开机切第二次 = Xid 62 + RM 死锁风险（作者参考卡实测，恢复要 SBR/VM 重开）。脚本有守卫拦，别绕过。
 - **切换前 GPU 必须完全空闲**：0% util / 0 MiB in use / 0 compute 进程，硬性门槛，不满足直接拒跑（unknown 状态按不空闲处理；逃生口 `--i-know-the-gpu-is-idle` 自负风险）。带载切换 = HBM2 汇流排失步风险（Xid 325 / 掉卡）。
