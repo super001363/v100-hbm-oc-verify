@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Modified by super001363 (2026-11): idle check util>5 -> strict zero (util>0,
+# memused>0); --allow-second-switch renamed to --allow-repeat-switch.
+# All other behavior unchanged.
 # Copyright 2026 duggasco
 """Change the CMP 100-210's HBM memory clock at runtime, properly.
 
