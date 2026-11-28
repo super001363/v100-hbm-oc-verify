@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Modified by super001363 (2026-11): idle check util>5 -> strict zero (util>0,
 # memused>0); --allow-second-switch renamed to --allow-repeat-switch;
-# accept short PCI BDFs (e.g. 05:00.0) for sysfs paths. Other behavior unchanged.
+# accept short PCI BDFs (e.g. 05:00.0) for sysfs paths; BAR0 writes now a
+# single 4-byte mmap store (avoids CPython 3.12+ struct.pack_into multi-write,
+# cf. 1catai.com V100 OC notes). Other behavior unchanged.
 # Copyright 2026 duggasco
 """Change the CMP 100-210's HBM memory clock at runtime, properly.
 
@@ -176,7 +178,10 @@ def main():
     mm = mmap.mmap(fd, 16 << 20, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE)
     os.close(fd)
     rd = lambda o: struct.unpack_from("<I", mm, o)[0]
-    wr = lambda o, v: struct.pack_into("<I", mm, o, v & 0xFFFFFFFF)
+    # single 4-byte store: CPython 3.12+ struct.pack_into into an mmap can emit
+    # multiple MMIO writes (0,0,value); a slice assignment is one store.
+    # (cf. 1catai.com V100 OC notes, MMIO 写入缺陷 section)
+    wr = lambda o, v: mm.__setitem__(slice(o, o + 4), struct.pack("<I", v & 0xFFFFFFFF))
 
     def canary(w):
         b = rd(BOOT0)
