@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+bwtest
+gv100_memtest
