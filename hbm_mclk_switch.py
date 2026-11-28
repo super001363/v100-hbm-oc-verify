@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Modified by super001363 (2026-11): idle check util>5 -> strict zero (util>0,
-# memused>0); --allow-second-switch renamed to --allow-repeat-switch.
-# All other behavior unchanged.
+# memused>0); --allow-second-switch renamed to --allow-repeat-switch;
+# accept short PCI BDFs (e.g. 05:00.0) for sysfs paths. Other behavior unchanged.
 # Copyright 2026 duggasco
 """Change the CMP 100-210's HBM memory clock at runtime, properly.
 
@@ -159,6 +159,12 @@ def main():
                          "inspect the pass-64 CFG-divergence defect, which the NDIV/LOCK "
                          "agreement check above does not detect." % 16)
     a = ap.parse_args()
+    # sysfs device dirs carry the 4-digit domain ("0000:05:00.0"); accept short BDFs too
+    _p = a.bdf.strip().lower().split(":")
+    if len(_p) == 2:
+        a.bdf = "0000:" + ":".join(_p)
+    elif len(_p) == 3:
+        a.bdf = _p[0].zfill(4)[-4:] + ":" + _p[1].zfill(2) + ":" + _p[2]
 
     cfgp = "/sys/bus/pci/devices/%s/config" % a.bdf
     with open(cfgp, "r+b", buffering=0) as f:

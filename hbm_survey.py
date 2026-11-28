@@ -3,6 +3,13 @@
 # GV100 HBMPLL survey — READ-ONLY (port of duggasco hbm_mclk_switch survey, no writes)
 import mmap, os, struct, sys
 bdf = sys.argv[1]
+parts = bdf.strip().lower().split(":")
+if len(parts) == 2:
+    bdf = "0000:" + ":".join(parts)
+elif len(parts) == 3:
+    bdf = parts[0].zfill(4)[-4:] + ":" + parts[1].zfill(2) + ":" + parts[2]
+else:
+    sys.exit("BDF 格式不对: %r" % sys.argv[1])
 p = "/sys/bus/pci/devices/%s/resource0" % bdf
 try:
     fd = os.open(p, os.O_RDWR | os.O_SYNC)
