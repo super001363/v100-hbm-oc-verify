@@ -1,0 +1,36 @@
+gvprobe3 Step A — V100 TPC unlock survey (READ-ONLY)
+GPUs seen: 1
+
+  EN_SW_OVERRIDE       @0x021040 = 0x00000000   # 軟覆蓋總開關 bit0=1 代表已被開
+  FUSECTRL_PRIV_MASK   @0x0210f8 = 0x000000ff   # bits[6:4] 寫保護; 7=全鎖
+  PRIV_SEC_EN          @0x021434 = 0x00000001   # bit0=1 代表priv安全熔絲已燒
+  SEC_FUSE_WDATA_SEC   @0x02148c = 0x00000001   # bit0=1 WDATA 鎖死
+  SEC_FUSE_CTRL_SEC    @0x0215b4 = 0x00000000   # bit0=1 FUSECTRL 鎖死
+  GPC3_DEFECTIVE       @0x021514 = 0x00000000   # bit0=1 → GPC3.TPC0 真壞(死案)
+  GPC5_DEFECTIVE       @0x0215ac = 0x00000004   # bit2=1 → GPC5.TPC2 真壞(死案)
+  GPC0_DEFECTIVE       @0x0215c8 = 0x00000000   # 對照用
+  GPC1_DEFECTIVE       @0x021508 = 0x00000000   # 對照用
+  GPC2_DEFECTIVE       @0x02150c = 0x00000000   # 對照用
+  GPC4_DEFECTIVE       @0x021564 = 0x00000000   # 對照用
+  GPC3_DISABLE         @0x02176c = 0x00000001   # bit0 應=1(TPC0被關)
+  GPC5_DISABLE         @0x021774 = 0x00000004   # bit2 應=1(TPC2被關)
+  GPC0_DISABLE         @0x021760 = 0x00000000   # 對照用
+  GPC1_DISABLE         @0x021764 = 0x00000000   # 對照用
+  GPC2_DISABLE         @0x021768 = 0x00000000   # 對照用
+  GPC4_DISABLE         @0x021770 = 0x00000000   # 對照用
+  GPC5_DISABLE_CP      @0x0214cc = 0x00000004   # 含校驗位版本 對照
+  GPC3_DISABLE_CP      @0x0213d8 = 0x00000000   # 含校驗位版本 對照
+
+STATUS array (RM 視角, bit=1 該 TPC 被關):
+  GPC0: 0x00  disabled TPCs: -
+  GPC1: 0x00  disabled TPCs: -
+  GPC2: 0x00  disabled TPCs: -
+  GPC3: 0x01  disabled TPCs: [0]
+  GPC4: 0x00  disabled TPCs: -
+  GPC5: 0x04  disabled TPCs: [2]
+  → disabled TPC 總數 = 2  (期望 2 → 80 SM)
+
+判定：
+  ✗ DEFECTIVE 熔絲有亮 → 那 2 個 TPC 是真壞 → 解鎖死案，收工。
+  寫保護 bits[6:4] = 0b111 (全開=寫入會被擋，軟覆蓋需先確認能否降)
+  EN_SW_OVERRIDE 現值 bit0 = 0
