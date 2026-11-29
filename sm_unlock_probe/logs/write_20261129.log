@@ -1,0 +1,25 @@
+=== 8288 SM CTRL write test 2026-11-29T05:51:45Z ===
+nvidia modules left: 2
+BDF=05:00.0 BAR0=0xfc000000
+--- baseline ---
+R 0x21838 = 0x00000000
+R 0x21040 = 0x00000000
+R 0x21C44 = 0x00000001
+R 0x21C4C = 0x00000004
+--- A2: GPC0.TPC0 ctrl=1 ---
+W 0x21838 <- 0x00000001, readback=0x00000000
+R 0x21838 = 0x00000000
+R 0x21C38 = 0x00000000
+--- C: gate 0x21040=1 ---
+W 0x21040 <- 0x00000001, readback=0x00000000
+R 0x21040 = 0x00000000
+W 0x21838 <- 0x00000001, readback=0x00000000
+R 0x21838 = 0x00000000
+--- restore ---
+W 0x21838 <- 0x00000000, readback=0x00000000
+W 0x21040 <- 0x00000000, readback=0x00000000
+R 0x21838 = 0x00000000
+R 0x21040 = 0x00000000
+SM count (ctypes cuDeviceGetAttribute):
+SM = 80
+service restarted 2026-11-29T05:51:59Z

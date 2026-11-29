@@ -71,6 +71,7 @@ NDIV 超过工具默认硬上限 75：把 `hbm_mclk_switch.py` 里 `ABS_MAX_NDIV
 | hbm_mclk_switch.py | 切换工具（duggasco 原版，上限 NDIV=75） |
 | bwtest.cu | D2D copy 带宽探针（2GiB×10 轮，nvcc 编译） |
 | gv100_memtest.cu | 显存 memtest（nvcc 编译，12GiB×4p×3） |
+| sm_unlock_probe/ | SM 数量探针：TPC 熔丝只读 + override 写入测试（结论：运行期零收益，详见其 README） |
 
 ## 实测参照（V100-PCIe-32GB / 1DB6 / 驱动 580.178.04）
 ```
@@ -81,7 +82,7 @@ NDIV=83  1120.5 MHz  切上但不稳，已回退
 ```
 ## 授权
 - `hbm_mclk_switch.py` / `gv100_memtest.cu`：duggasco 原作，保留原 **PolyForm Noncommercial 1.0.0**（限非商用，版权头不动）。
-- `v100_hbm_verify.sh` / `hbm_survey.py` / `bwtest.cu` / `README.md`：本包新增，**MIT**。
+- `v100_hbm_verify.sh` / `hbm_survey.py` / `bwtest.cu` / `sm_unlock_probe/`（整个目录）/ `README.md`：本包新增，**MIT**。
 - 全项目**限非商用**（以最严条款为准）；商用需另行取得原作者许可。
 
 ## 致谢与来源
