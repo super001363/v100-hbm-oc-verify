@@ -1,6 +1,7 @@
 # V100-PCIe HBM 显存超频验证包（2026-11-28）
 
-适用：Tesla V100-PCIe（GV100，设备 ID 1db1/1db6/1db9 等），Linux + NVIDIA 驱动。
+适用：Tesla V100-PCIe（GV100），Linux + NVIDIA 驱动。实卡验证：1db6；
+BDF 自动搜索另含 1db1/1db9（规格未验证，脚本会标注）。
 核心工具来自 duggasco/CMP100-210（`hbm_mclk_switch.py`，16 FBPA 直写 HBMPLL NDIV）。
 
 ## 背景（一句话版）
