@@ -30,10 +30,12 @@ V100-PCIe-32GB（1DB6）= 80 SM = 84 die − 2 颗 TPC（GPC3.TPC0、GPC5.TPC2 �
 - `logs/read_20261129.log` —— 只读探针（05:49 UTC）
 - `logs/write_20261129.log` —— 写入测试（05:51 UTC，SM=80，服务已拉回）
 - `logs/defmap_20261129.log` —— DEFECTIVE/DISABLE 交叉读（13:35 UTC；log 为原样输出，末尾判词为脚本粗判，精读见下）
+- `logs/zw_20261130.log` —— 扩展零写入（2026-11-30：ROM 链同地址 0x21040/0x2184C/0x21854 三笔全 readback 0＝被丢，SM=80，服务已拉回）
 
 ## 判词
 GV100 的 TPC override 平面**主机可读、写被丢弃**——与 HBM 侧（NDIV 可写）不同，SM 数量
-没有运行期杠杆。要补 +2/+4 SM 只剩 SEC2/FWSECLIC ROP ROM 路（另一条工作线，未含在本包）。
+没有运行期杠杆。11-30 扩展测试补测了 ROM 链同地址（0x21040/0x2184C/0x21854）：同样全丢，
+平面内无逐寄存器权限差异。要补 +2/+4 SM 只剩 SEC2/FWSECLIC ROP ROM 路（L3 写入是否过墙未知，另一条工作线）。
 
 DEFECTIVE/DISABLE 交叉读（defmap_20261129.log）显示 2 个 TPC 的「坏法」不同：**GPC3.TPC0＝纯 binning**（仅
 DISABLE、DEFECTIVE=0，矽片大概率活）；**GPC5.TPC2＝出廠判死**（DEFECTIVE+DISABLE 都亮）。即 +2 里大概率
