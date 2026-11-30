@@ -84,10 +84,11 @@ NDIV=83  1120.5 MHz  切上但不稳，已回退
 ```
 ## 现状（2026-11-30）
 - PCIe：LnkCap Gen3 x16 / LnkSta Gen3 x8（实测，与 Gen2 x16 带宽等值），AER 干净
-- 常驻：NDIV=82（1107 MHz）+ 模型驻留，8288 端点 http 200；SM 解锁线当天 A/B 两版自定义 ROM 实测未成，已回原厂 ROM 并恢复稳定，见 `logs/actions_20261130.md`
+- 常驻：NDIV=82（1107 MHz）+ 模型驻留，8288 端点 http 200；SM 解锁线当天 A/B 两版自定义 ROM 实测未成，已回原厂 ROM 并恢复稳定，见 `logs/actions_20261130.md`，ROM 文件与改法见 `roms/`
 ## 授权
 - `hbm_mclk_switch.py` / `gv100_memtest.cu`：duggasco 原作，保留原 **PolyForm Noncommercial 1.0.0**（限非商用，版权头不动）。
 - `v100_hbm_verify.sh` / `hbm_survey.py` / `bwtest.cu` / `sm_unlock_probe/`（整个目录）/ `README.md`：本包新增，**MIT**。
+- `roms/`：原厂 1 MiB 全片 dump（NVIDIA 原厂映像，原样存档）+ 两版派生实验 ROM + 逐 byte diff + 改法说明，授权细则见该目录 README（限非商用）。
 - 全项目**限非商用**（以最严条款为准）；商用需另行取得原作者许可。
 
 ## 致谢与来源
