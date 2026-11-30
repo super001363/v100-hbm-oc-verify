@@ -36,6 +36,19 @@ if [ -z "${BDF:-}" ]; then echo "lspci 没找到 V100（10de:1db1/1db6/1db9）�
 echo "=== V100 HBM verify | BDF=$BDF | $(date '+%F %T') ==="
 nvidia-smi --query-gpu=index,name,driver_version --format=csv,noheader
 
+# --- 型号 / device ID / 规格（带宽实测的对照基准）---
+DEVID=$(lspci -s "$BDF" 2>/dev/null | awk '{print $3}' | tr 'A-F' 'a-f')
+echo "PCI device ID: ${DEVID:-unknown}"
+case "${DEVID:-}" in
+  10de:1db1|10de:1db6|10de:1db9)
+    echo "规格（32GB HBM2e）: 4096-bit；出厂 NDIV=65（877.5 MHz）理论 ≈900 GB/s"
+    echo "理论公式: NDIV × 13.5 MHz × 4096-bit DDR ≈ NDIV × 13.824 GB/s（65→899 / 75→1037 / 82→1134）"
+    ;;
+  *)
+    echo "规格: 非 1db1/1db6/1db9 参考 ID，理论值请按卡型规格表对照（实测÷理论 ≈85–90% 属正常）"
+    ;;
+esac
+
 # --- idle check（硬性门槛：0% util / 0 MiB in use / 0 compute 进程）---
 APPS=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)
 line=$(nvidia-smi --query-gpu=index,utilization.gpu,memory.used --format=csv,noheader,nounits \
@@ -111,4 +124,5 @@ echo; echo "--- Xid 检查 ---"
 dmesg 2>/dev/null | grep -i xid | tail -5 || echo "（dmesg 读不了）"
 echo; echo "=== 完成 $(date '+%F %T') ==="
 echo "判定：带宽随 NDIV 线性（约 12.3 GB/s 每级）+ exit survey 16/16 PLL_LOCK + memtest CLEAN + 零 Xid = 通过"
+echo "带宽基准：实测 ÷ 理论(NDIV×13.824 GB/s) ≈85–90% 为正常（出厂 65：理论 899，实测 802 = 89%）"
 echo "核心超频判定：clocks.sm 回读=锁定值 + BW 不低于出厂基线 + memtest CLEAN + 零 Xid = 通过"
