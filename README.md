@@ -73,6 +73,7 @@ NDIV 超过工具默认硬上限 75：把 `hbm_mclk_switch.py` 里 `ABS_MAX_NDIV
 | bwtest.cu | D2D copy 带宽探针（2GiB×10 轮，nvcc 编译） |
 | gv100_memtest.cu | 显存 memtest（nvcc 编译，12GiB×4p×3） |
 | sm_unlock_probe/ | SM 数量探针：TPC 熔丝只读 + override 写入测试（结论：运行期零收益，详见其 README） |
+| logs/actions_20261130.md | 11-30 动作记录：自定义 ROM A/B 测试、原厂 ROM 恢复与当前状态 |
 
 ## 实测参照（V100-PCIe-32GB / 1DB6 / 驱动 580.178.04）
 ```
@@ -81,6 +82,9 @@ NDIV=75  1012.5 MHz  926.5 GB/s +15.6%，memtest CLEAN
 NDIV=82  1107.0 MHz  （HBM2e stock 频率）16/16 锁、零 Xid、长期运行；满载 82°C/238W
 NDIV=83  1120.5 MHz  切上但不稳，已回退
 ```
+## 现状（2026-11-30）
+- PCIe：LnkCap Gen3 x16 / LnkSta Gen3 x8（实测，与 Gen2 x16 带宽等值），AER 干净
+- 常驻：NDIV=82（1107 MHz）+ 模型驻留，8288 端点 http 200；SM 解锁线当天 A/B 两版自定义 ROM 实测未成，已回原厂 ROM 并恢复稳定，见 `logs/actions_20261130.md`
 ## 授权
 - `hbm_mclk_switch.py` / `gv100_memtest.cu`：duggasco 原作，保留原 **PolyForm Noncommercial 1.0.0**（限非商用，版权头不动）。
 - `v100_hbm_verify.sh` / `hbm_survey.py` / `bwtest.cu` / `sm_unlock_probe/`（整个目录）/ `README.md`：本包新增，**MIT**。
