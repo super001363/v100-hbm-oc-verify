@@ -85,7 +85,7 @@ NDIV=83  1120.5 MHz  11-28 初判不稳，12-01 复测稳定、现常驻（见 R
 ```
 ## 现状（2026-12-02）
 - PCIe：LnkCap Gen3 x16 / LnkSta Gen3 x8（实测，与 Gen2 x16 带宽等值），AER 干净
-- 常驻：NDIV=83（1120.5 MHz，开机 hook）＋核心 max 1695 / idle 1230（运行期注入 payload）＋功耗上限 265W；推理端点 http 200
+- 常驻：NDIV=83（1120.5 MHz，开机 hook）＋核心负载 1635 / idle 1230（运行期注入 payload；表内标签 1696，实测负载 1635 已验证，见 REVISIONS.md）＋功耗上限 300W；推理端点 http 200
 - SM 解锁线：A/B 两版自定义 ROM 实测未成，已回原厂 ROM 并恢复稳定，**本线搁置（现态即终态）**；见 `logs/actions_20261130.md`、`REVISIONS.md`，ROM 文件与改法见 `roms/`
 ## 授权
 - `hbm_mclk_switch.py` / `gv100_memtest.cu`：duggasco 原作，保留原 **PolyForm Noncommercial 1.0.0**（限非商用，版权头不动）。
