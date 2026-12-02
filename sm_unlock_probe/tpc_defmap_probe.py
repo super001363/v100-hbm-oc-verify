@@ -7,7 +7,7 @@
 偏移全部來自洩漏包官方標頭 volta/gv100/dev_fuse.h（非推導）。
 純唯讀（走 gvprobe.ko 的 READ32 ioctl，無任何寫入）。
 
-跑法（8288 VM 內，root）：
+跑法（测试 VM 內，root）：
     sudo python3 gvprobe3.py 2>&1 | tee gvprobe3_$(date +%Y%m%d_%H%M).log
 """
 import fcntl

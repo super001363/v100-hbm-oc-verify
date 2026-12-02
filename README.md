@@ -7,7 +7,7 @@ BDF 自动搜索另含 1db1/1db9（规格未验证，脚本会标注）。
 ## 背景（一句话版）
 GV100 的 HBM 时钟 = 13.5 MHz × NDIV（出厂 NDIV=65 → 877.5 MHz）。
 寄存器 0x9A08FC (PRIV_MASK)=0xFF 时 L0 主机可直写，无需 L3/ROM/签名工具链。
-实测阶梯（V100-PCIe-32GB，1DB6）：65→802 GB/s；75→926.5 GB/s（+15.6%）；82→1107 MHz 稳定运行；83 切上但不稳。
+实测阶梯（V100-PCIe-32GB，1DB6）：65→802 GB/s；75→926.5 GB/s（+15.6%）；82→1107 MHz 稳定运行；83→1120.5 MHz 初判不稳、12-01 复测稳定现常驻（见 REVISIONS.md）。
 
 ## 要求
 - root，且**有 BAR0 直接读写权（CAP_SYS_RAWIO）**：裸机 Linux root，或 QEMU/KVM 完整 PCIe 直通（VFIO）的 VM。**云厂商 / vGPU / 无宿主 BAR0 映射的 Docker** 会映射失败或被 Hypervisor 拦截——那是虚拟化层级限制，不是脚本失效（脚本会在体检阶段报 `resource0` 打不开）。
@@ -74,17 +74,19 @@ NDIV 超过工具默认硬上限 75：把 `hbm_mclk_switch.py` 里 `ABS_MAX_NDIV
 | gv100_memtest.cu | 显存 memtest（nvcc 编译，12GiB×4p×3） |
 | sm_unlock_probe/ | SM 数量探针：TPC 熔丝只读 + override 写入测试（结论：运行期零收益，详见其 README） |
 | logs/actions_20261130.md | 11-30 动作记录：自定义 ROM A/B 测试、原厂 ROM 恢复与当前状态 |
+| REVISIONS.md | 修訂紀錄：上版后的更正与状态更新 |
 
 ## 实测参照（V100-PCIe-32GB / 1DB6 / 驱动 580.178.04）
 ```
-NDIV=65  877.5 MHz   802 GB/s   出厂
+NDIV=65  877.5 MHz   802 GB/s   出厂（本卡为 HBM2，stock=877.5）
 NDIV=75  1012.5 MHz  926.5 GB/s +15.6%，memtest CLEAN
-NDIV=82  1107.0 MHz  （HBM2e stock 频率）16/16 锁、零 Xid、长期运行；满载 82°C/238W
-NDIV=83  1120.5 MHz  切上但不稳，已回退
+NDIV=82  1107.0 MHz  （OC 目标频率）16/16 锁、零 Xid、长期运行；满载 82°C/238W
+NDIV=83  1120.5 MHz  11-28 初判不稳，12-01 复测稳定、现常驻（见 REVISIONS.md）
 ```
-## 现状（2026-11-30）
+## 现状（2026-12-02）
 - PCIe：LnkCap Gen3 x16 / LnkSta Gen3 x8（实测，与 Gen2 x16 带宽等值），AER 干净
-- 常驻：NDIV=82（1107 MHz）+ 模型驻留，8288 端点 http 200；SM 解锁线当天 A/B 两版自定义 ROM 实测未成，已回原厂 ROM 并恢复稳定，**本线搁置（现态即终态）**；见 `logs/actions_20261130.md`，ROM 文件与改法见 `roms/`
+- 常驻：NDIV=83（1120.5 MHz，开机 hook）＋核心 max 1695 / idle 1230（运行期注入 payload）＋功耗上限 265W；推理端点 http 200
+- SM 解锁线：A/B 两版自定义 ROM 实测未成，已回原厂 ROM 并恢复稳定，**本线搁置（现态即终态）**；见 `logs/actions_20261130.md`、`REVISIONS.md`，ROM 文件与改法见 `roms/`
 ## 授权
 - `hbm_mclk_switch.py` / `gv100_memtest.cu`：duggasco 原作，保留原 **PolyForm Noncommercial 1.0.0**（限非商用，版权头不动）。
 - `v100_hbm_verify.sh` / `hbm_survey.py` / `bwtest.cu` / `sm_unlock_probe/`（整个目录）/ `README.md`：本包新增，**MIT**。
